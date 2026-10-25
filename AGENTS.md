@@ -197,6 +197,8 @@ backend = **yarn**, frontend = **npm**. 섞지 말 것. 두 lockfile 이 모두 
 | `deploy-and-ownership.md` | 배포·Firebase target·git remote·시크릿 파일을 건드릴 때 |
 | `schema-and-hub-contracts.md` | Prisma 마이그레이션, Hub API 계약, 발송 스케줄러 작업 |
 | `frontend-build-env.md` | 프론트 빌드·환경변수·배포본이 깨진 원인을 볼 때 |
+| `hub-repo-and-grade-codes.md` | Hub 코드 위치(사본 함정), 학년 코드 두 체계, NEIS 한계 |
+| `seed-data-and-dev-env.md` | 캘린더 시드 추가·수정 규칙, 대량 조회, 리눅스 빌드·렌더 확인 |
 
 ---
 
