@@ -25,6 +25,27 @@ git remote set-url origin https://github.com/withjoono/Customized_Ipsy_Info.git
 
 어긋난 채 push 하면 생기북 리포에 커밋이 들어간다.
 
+혼선의 뿌리 두 가지(사고 교훈):
+- `withjoono/Saenggi-Book.git` 은 생기북 앱 저장소가 아니라 Hub·ExamHub 등 수십 개 프로젝트를 통째로 담은 **잡동사니 모노레포**다. 그 리포에서 이 앱 소스를 가져오지 말 것.
+- 2026-07-16 까지 `E:\Dev\github` **루트 자체**가 `.git` 을 가진 저장소였고 origin 이 `withjoono/Customized_Ipsy_Info` 였다(하위 폴더 110개 스냅샷, 미푸시 275커밋). 삭제해서 지금 루트는 순수 컨테이너 폴더다. git 명령은 반드시 `E:\Dev\github\Customized_Ipsy_Info` 안에서 친다 — 루트에서 치면 "not a git repository" 가 정상이다.
+
+## GitHub Actions (2026-10-25 확인)
+
+`.github/workflows/` 에 두 개. **push 로 배포되는 것은 없다.**
+
+| 워크플로 | 트리거 | 하는 일 |
+|---|---|---|
+| `verify-connection-budget.yml` | push·PR(`infocast-backend/**`, 워크플로 변경 시), 수동 | 가짜 URL 로 DB 커넥션 예산 테스트. 클라우드 자격증명·DB 접근 없음 |
+| `deploy-backend.yml` | `workflow_dispatch` 만, `main` 만 | OIDC 로 GCP 인증 → Secret 에서 `app.yaml` 생성 → 커넥션 정책 적용·검증 → 권한 점검 → `validate_only=false` 일 때만 `gcloud app deploy` |
+
+- 인증은 GitHub OIDC(Workload Identity). `GCP_SA_KEY` 없음. 저장소 변수 `GCP_WIF_PROVIDER`·`GCP_DEPLOY_SERVICE_ACCOUNT`, 암호화 시크릿 `BACKEND_APP_YAML_B64`(값은 GitHub 에만 있다).
+- 기본값 `validate_only=true` 는 배포·Cloud Build 없이 검증만. 실제 배포는 `false` 를 명시 — **실서비스 배포이므로 사용자 확인 후에만.**
+- 커넥션 예산: ORM 풀당 커넥션 1개, App Engine `min_instances=0 / max_instances=1`. 공유 Cloud SQL 커넥션 고갈 방지용. 런타임(`src/prisma/db-pool-policy.ts`)과 배포 단계(`apply-connection-policy.py`) 양쪽에서 강제한다. 커밋된 `app.yaml` 의 max 2 는 배포 시 정책으로 1 로 덮인다.
+- 비공개 리포라 Actions 분 단위 과금 가능 — 무료 한도 확인 후 실행.
+- 상세: `infocast-backend/CI_DEPLOYMENT.md`, `infocast-backend/CONNECTION_BUDGET.md` (옮기지 않고 연결만).
+
+**프론트 자동 배포를 붙이려면** 필요한 것: `FIREBASE_SERVICE_ACCOUNT`(또는 OIDC) 시크릿, 빌드 전에 `VITE_API_BASE_URL`·`VITE_HUB_URL`·`VITE_APP_URL` 을 저장소 변수로 주입(`frontend-build-env.md` — 비면 깨진 번들이 나간다), 배포 명령은 반드시 `--only hosting:infocast-front`.
+
 ## Firebase Hosting
 
 `infocast-frontend/firebase.json` — hosting 블록 **1개**, `"target": "infocast-front"`, `public: "dist"`, SPA rewrite.
@@ -64,6 +85,6 @@ git remote set-url origin https://github.com/withjoono/Customized_Ipsy_Info.git
 
 **규칙**: `app.deploy.yaml` 을 커밋하지 않는다. `.gitignore` 에서 그 줄을 지우지 않는다. `ADMIN_EMAILS` 포함해 값을 문서·이슈·로그로 옮기지 않는다.
 
-## 작업 트리 상태 (2026-09-03)
+## 작업 트리 주의
 
-`git status` 기준 **커밋되지 않은 수정이 다수** 있다 — `CLAUDE.md`, `docs/핸드오프-가이드.md`, `infocast-backend/` 의 `app.module.ts`·`hub.service.ts`·`info-item/*`·`tags/*` 등. 작업을 시작하기 전에 이 변경들이 무엇인지 먼저 확인하고, 남의 진행 중 작업을 덮어쓰지 않도록 한다.
+커밋되지 않은 남의 진행 중 변경이 남아 있을 수 있다(2026-10-25 기준 `infocast-frontend/src/store/auth.ts` 의 Hub 로그인 폴백 수정이 미커밋). 작업 전 `git status` 로 확인하고 덮어쓰지 않는다. 원격이 앞서 있으면(GitHub 웹에서 커밋됨) 로컬 미추적 파일이 원격 파일과 충돌할 수 있으니 `git fetch` 후 비교부터 한다.

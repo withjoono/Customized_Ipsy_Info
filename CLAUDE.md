@@ -10,7 +10,12 @@
 
 ## 커밋·배포 규칙
 - 기본 브랜치는 **`main`** (master 아님). push 전 `git remote -v` 가 `withjoono/Customized_Ipsy_Info` 인지 확인.
-- **자동 배포(.github/workflows) 없음** — push 해도 배포되지 않는다. 프론트는 손으로 `firebase deploy --only hosting:infocast-front`, 백엔드 App Engine 도 수동이다. 그래서 "끝나면 바로 push" 규칙은 아직 두지 않는다(자동 배포를 붙이면 그때 추가).
+- **push 로 배포되지 않는다.** `.github/workflows/` 에 두 개가 있지만 자동 배포는 아니다(2026-10-25 확인):
+  - `verify-connection-budget.yml` — push/PR 시 DB 커넥션 예산 테스트만 돈다(배포 아님).
+  - `deploy-backend.yml` — **`workflow_dispatch` 수동 실행 전용**, main 만, 기본값 `validate_only=true`(검증만). 실제 배포는 `validate_only=false` 를 명시해야 한다 → 실서비스 배포이므로 **사용자 확인 없이 실행 금지**. 상세 `infocast-backend/CI_DEPLOYMENT.md`, `CONNECTION_BUDGET.md`.
+  - 프론트는 워크플로 없음 — 손으로 `firebase deploy --only hosting:infocast-front`.
+  - 그래서 "끝나면 바로 push" 규칙은 두지 않는다(push 트리거 자동 배포를 붙이면 그때 추가).
+- push 전 `git fetch` 로 원격이 앞서 있는지 본다 — GitHub 웹/다른 PC 에서 들어온 커밋이 있을 수 있다(2026-10-25 에 원격이 3커밋 앞서 있었음).
 - 작업 트리에 남의 진행 중 변경이 있을 수 있다. 커밋할 땐 내가 바꾼 파일만 `git add <경로>` 로 올린다(`git add -A` 금지).
 
 ## 한 줄 정의

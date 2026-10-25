@@ -5,7 +5,7 @@ Claude Code 는 루트 `CLAUDE.md` 를 통해 이 파일과 `AGENTS.md` 를 자�
 
 | 파일 | 언제 읽나 |
 |---|---|
-| `deploy-and-ownership.md` | 배포·Firebase target·git remote·시크릿 파일을 건드릴 때 |
+| `deploy-and-ownership.md` | 배포·GitHub Actions(수동 배포 워크플로)·Firebase target·git remote·시크릿 파일을 건드릴 때 |
 | `schema-and-hub-contracts.md` | Prisma 마이그레이션, Hub SSO·프로파일·NEIS 계약, 발송 스케줄러 |
 | `frontend-build-env.md` | 프론트 빌드·환경변수·배포본이 깨진 원인을 볼 때 |
 | `hub-repo-and-grade-codes.md` | Hub 코드를 열어 볼 때(사본 함정), 학년 코드 변환, NEIS 한계 |
