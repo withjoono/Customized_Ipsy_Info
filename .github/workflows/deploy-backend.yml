@@ -1,5 +1,7 @@
 name: Deploy Backend
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       validate_only:
@@ -60,7 +62,7 @@ jobs:
         working-directory: infocast-backend
         run: python verify-deployment-readiness.py
       - name: Deploy to App Engine
-        if: ${{ !inputs.validate_only }}
+        if: ${{ github.event_name == 'push' || !inputs.validate_only }}
         working-directory: infocast-backend
         run: gcloud app deploy app.yaml --project=ts-back-nest-479305 --quiet
       - name: Remove temporary configuration

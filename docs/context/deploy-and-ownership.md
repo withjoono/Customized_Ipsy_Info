@@ -31,12 +31,12 @@ git remote set-url origin https://github.com/withjoono/Customized_Ipsy_Info.git
 
 ## GitHub Actions (2026-10-25 확인)
 
-`.github/workflows/` 에 두 개. **push 로 배포되는 것은 없다.**
+`.github/workflows/` 에 두 개. **main push 시 백엔드가 자동 배포된다.**
 
 | 워크플로 | 트리거 | 하는 일 |
 |---|---|---|
 | `verify-connection-budget.yml` | push·PR(`infocast-backend/**`, 워크플로 변경 시), 수동 | 가짜 URL 로 DB 커넥션 예산 테스트. 클라우드 자격증명·DB 접근 없음 |
-| `deploy-backend.yml` | `workflow_dispatch` 만, `main` 만 | OIDC 로 GCP 인증 → Secret 에서 `app.yaml` 생성 → 커넥션 정책 적용·검증 → 권한 점검 → `validate_only=false` 일 때만 `gcloud app deploy` |
+| `deploy-backend.yml` | `push(main)` 및 `workflow_dispatch(main)` | OIDC 로 GCP 인증 → Secret 에서 `app.yaml` 생성 → 커넥션 정책 적용·검증 → 권한 점검 → push 또는 수동 `validate_only=false`일 때 `gcloud app deploy` |
 
 - 인증은 GitHub OIDC(Workload Identity). `GCP_SA_KEY` 없음. 저장소 변수 `GCP_WIF_PROVIDER`·`GCP_DEPLOY_SERVICE_ACCOUNT`, 암호화 시크릿 `BACKEND_APP_YAML_B64`(값은 GitHub 에만 있다).
 - 기본값 `validate_only=true` 는 배포·Cloud Build 없이 검증만. 실제 배포는 `false` 를 명시 — **실서비스 배포이므로 사용자 확인 후에만.**
