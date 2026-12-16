@@ -13,6 +13,8 @@ function RootLayout() {
           <span className="brand-mark" aria-hidden="true">T<span>·</span></span>
           <span>맞춤정보<small>BY TSKOOL</small></span>
         </Link>
+        {/* T스쿨 생태계 홈 버튼 — 허브 home-button.js 가 채운다(고등 전용 앱이라 항상 T스쿨) */}
+        <span data-tskool-home="" className="app__home" />
         <nav className="app__nav" aria-label="주 메뉴">
           <Link to="/" className="app__link" activeOptions={{ exact: true }}>대시보드</Link>
           <Link to="/calendar" className="app__link">
